@@ -48,3 +48,6 @@ Thumbs.db
 
 # local tools
 /.taskmaster/
+
+# Cursor (local IDE)
+/.cursor/
