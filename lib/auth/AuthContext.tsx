@@ -1,84 +1,87 @@
 "use client";
 
+import { useClerk, useUser } from "@clerk/nextjs";
 import {
   createContext,
   useCallback,
   useContext,
-  useEffect,
-  useState,
+  useMemo,
   type ReactNode,
 } from "react";
 import type { Profile } from "@/types";
-import { MOCK_PROFILES } from "@/data/mockData";
-
-const AUTH_STORAGE_KEY = "prompt-market:auth";
 
 interface AuthState {
   isLoggedIn: boolean;
   currentUser: Profile | null;
+  isLoading: boolean;
 }
 
 interface AuthContextValue extends AuthState {
-  login: (asAdmin?: boolean) => void;
-  logout: () => void;
-  updateProfile: (data: Partial<Profile>) => void;
+  logout: () => Promise<void>;
+  updateProfile: (data: Partial<Profile>) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
-function loadAuthState(): AuthState {
-  if (typeof window === "undefined") {
-    return { isLoggedIn: false, currentUser: null };
-  }
-  const raw = localStorage.getItem(AUTH_STORAGE_KEY);
-  if (!raw) return { isLoggedIn: false, currentUser: null };
-  return JSON.parse(raw) as AuthState;
-}
+function clerkUserToProfile(
+  user: Exclude<ReturnType<typeof useUser>["user"], null | undefined>,
+): Profile {
+  const email = user.primaryEmailAddress?.emailAddress ?? "";
+  const fromEmail = email.includes("@") ? email.split("@")[0]! : "";
+  const nickname =
+    (user.unsafeMetadata?.nickname as string | undefined) ??
+    user.firstName ??
+    user.username ??
+    (fromEmail || "User");
+  const isAdmin = Boolean(user.publicMetadata?.is_admin);
 
-function saveAuthState(state: AuthState) {
-  if (typeof window === "undefined") return;
-  localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(state));
+  return {
+    id: user.id,
+    email,
+    nickname,
+    avatar_url: user.imageUrl ?? null,
+    is_admin: isAdmin,
+  };
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [authState, setAuthState] = useState<AuthState>({
-    isLoggedIn: false,
-    currentUser: null,
-  });
+  const { user, isLoaded } = useUser();
+  const { signOut } = useClerk();
 
-  useEffect(() => {
-    setAuthState(loadAuthState());
-  }, []);
+  const currentUser = useMemo(
+    () => (user ? clerkUserToProfile(user) : null),
+    [user],
+  );
 
-  const login = useCallback((asAdmin = false) => {
-    const user = asAdmin ? MOCK_PROFILES[1] : MOCK_PROFILES[0];
-    const newState: AuthState = { isLoggedIn: true, currentUser: user };
-    saveAuthState(newState);
-    setAuthState(newState);
-  }, []);
+  const isLoggedIn = Boolean(user);
+  const isLoading = !isLoaded;
 
-  const logout = useCallback(() => {
-    const newState: AuthState = { isLoggedIn: false, currentUser: null };
-    saveAuthState(newState);
-    setAuthState(newState);
-  }, []);
+  const logout = useCallback(async () => {
+    await signOut();
+  }, [signOut]);
 
   const updateProfile = useCallback(
-    (data: Partial<Profile>) => {
-      if (!authState.currentUser) return;
-      const updated = { ...authState.currentUser, ...data };
-      const newState: AuthState = { isLoggedIn: true, currentUser: updated };
-      saveAuthState(newState);
-      setAuthState(newState);
+    async (data: Partial<Profile>) => {
+      if (!user) return;
+
+      if (data.nickname !== undefined) {
+        await user.update({
+          unsafeMetadata: {
+            ...user.unsafeMetadata,
+            nickname: data.nickname,
+          },
+        });
+      }
     },
-    [authState.currentUser],
+    [user],
   );
 
   return (
     <AuthContext.Provider
       value={{
-        ...authState,
-        login,
+        isLoggedIn,
+        currentUser,
+        isLoading,
         logout,
         updateProfile,
       }}

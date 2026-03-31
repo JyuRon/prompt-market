@@ -1,5 +1,6 @@
 "use client";
 
+import { useSession } from "@clerk/nextjs";
 import { createContext, useContext, useMemo, type ReactNode } from "react";
 import type {
   IPromptRepository,
@@ -9,12 +10,13 @@ import type {
   ISellerWaitlistRepository,
 } from "@/lib/repositories/interfaces";
 import {
-  LocalStoragePromptRepository,
-  LocalStorageCartRepository,
-  LocalStoragePurchaseRepository,
-  LocalStorageProfileRepository,
-  LocalStorageSellerWaitlistRepository,
-} from "@/lib/repositories/localStorage";
+  SupabasePromptRepository,
+  SupabaseCartRepository,
+  SupabasePurchaseRepository,
+  SupabaseProfileRepository,
+  SupabaseSellerWaitlistRepository,
+} from "@/lib/repositories/supabase";
+import { createClerkSupabaseBrowserClient } from "@/lib/supabase/clerk-browser";
 
 interface RepositoryContextValue {
   promptRepo: IPromptRepository;
@@ -27,16 +29,20 @@ interface RepositoryContextValue {
 const RepositoryContext = createContext<RepositoryContextValue | null>(null);
 
 export function RepositoryProvider({ children }: { children: ReactNode }) {
-  const repos = useMemo<RepositoryContextValue>(
-    () => ({
-      promptRepo: new LocalStoragePromptRepository(),
-      cartRepo: new LocalStorageCartRepository(),
-      purchaseRepo: new LocalStoragePurchaseRepository(),
-      profileRepo: new LocalStorageProfileRepository(),
-      sellerWaitlistRepo: new LocalStorageSellerWaitlistRepository(),
-    }),
-    [],
-  );
+  const { session } = useSession();
+
+  const repos = useMemo<RepositoryContextValue>(() => {
+    const supabase = createClerkSupabaseBrowserClient(
+      () => session?.getToken() ?? Promise.resolve(null),
+    );
+    return {
+      promptRepo: new SupabasePromptRepository(supabase),
+      cartRepo: new SupabaseCartRepository(supabase),
+      purchaseRepo: new SupabasePurchaseRepository(supabase),
+      profileRepo: new SupabaseProfileRepository(supabase),
+      sellerWaitlistRepo: new SupabaseSellerWaitlistRepository(supabase),
+    };
+  }, [session]);
 
   return (
     <RepositoryContext.Provider value={repos}>

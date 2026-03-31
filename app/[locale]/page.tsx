@@ -8,6 +8,7 @@ import { Footer } from "@/components/footer";
 import { PromptCard } from "@/components/prompt-card";
 import { Button } from "@/components/ui/button";
 import { useRepository } from "@/lib/context/RepositoryContext";
+import { toError } from "@/lib/supabase/errors";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { useCartContext } from "@/lib/context/CartContext";
 import { useFavorites } from "@/hooks/useFavorites";
@@ -25,8 +26,13 @@ export default function HomePage() {
 
   useEffect(() => {
     async function load() {
-      const results = await promptRepo.search({ sort: "rating" });
-      setPopularPrompts(results.slice(0, 8));
+      try {
+        const results = await promptRepo.search({ sort: "rating" });
+        setPopularPrompts(results.slice(0, 8));
+      } catch (e) {
+        console.error(e);
+        toast.error(toError(e).message);
+      }
     }
     load();
   }, [promptRepo]);

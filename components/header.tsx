@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { useTranslations } from "next-intl";
+import { UserButton } from "@clerk/nextjs";
 import { Link, useRouter } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Search, ShoppingCart, User, Menu, X } from "lucide-react";
+import { Search, ShoppingCart, Menu, X } from "lucide-react";
 import { ModeToggle } from "@/components/mode-toggle";
 import { LocaleSwitcher } from "@/components/locale-switcher";
 import { useAuth } from "@/lib/auth/AuthContext";
@@ -14,28 +15,11 @@ import { useCartContext } from "@/lib/context/CartContext";
 
 export function Header() {
   const t = useTranslations("Header");
-  const { isLoggedIn, currentUser, login, logout } = useAuth();
+  const { isLoggedIn, currentUser } = useAuth();
   const { count: cartItemCount } = useCartContext();
   const [searchQuery, setSearchQuery] = useState("");
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [isProfileOpen, setIsProfileOpen] = useState(false);
-  const profileRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
-
-  useEffect(() => {
-    function handleClickOutside(e: MouseEvent) {
-      if (
-        profileRef.current &&
-        !profileRef.current.contains(e.target as Node)
-      ) {
-        setIsProfileOpen(false);
-      }
-    }
-    if (isProfileOpen) {
-      document.addEventListener("mousedown", handleClickOutside);
-    }
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, [isProfileOpen]);
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -70,7 +54,7 @@ export function Header() {
             </div>
           </form>
 
-          <nav className="hidden md:flex items-center space-x-4">
+          <nav className="hidden md:flex items-center gap-3">
             <Link
               href="/prompts"
               className="text-muted-foreground hover:text-foreground transition-colors"
@@ -102,69 +86,41 @@ export function Header() {
                   </Link>
                 </Button>
 
-                <div ref={profileRef} className="relative">
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="text-muted-foreground hover:text-foreground"
-                    onClick={() => setIsProfileOpen((prev) => !prev)}
+                <Link
+                  href="/profile"
+                  className="text-sm text-muted-foreground hover:text-foreground transition-colors"
+                >
+                  {t("profile")}
+                </Link>
+                <Link
+                  href="/purchase-history"
+                  className="text-sm text-muted-foreground hover:text-foreground transition-colors"
+                >
+                  {t("purchaseHistory")}
+                </Link>
+                {currentUser?.is_admin && (
+                  <Link
+                    href="/admin/prompts"
+                    className="text-sm text-muted-foreground hover:text-foreground transition-colors"
                   >
-                    <User className="h-5 w-5" />
-                  </Button>
+                    {t("adminPrompts")}
+                  </Link>
+                )}
 
-                  {isProfileOpen && (
-                    <div className="absolute right-0 top-full mt-2 w-56 rounded-md border border-border bg-popover py-1 shadow-lg">
-                      <div className="px-3 py-2 text-sm text-muted-foreground">
-                        {currentUser?.nickname}
-                      </div>
-                      <div className="mx-1 my-1 h-px bg-border" />
-                      <Link
-                        href="/profile"
-                        onClick={() => setIsProfileOpen(false)}
-                        className="block px-3 py-2 text-sm text-popover-foreground hover:bg-accent transition-colors"
-                      >
-                        {t("profile")}
-                      </Link>
-                      {currentUser?.is_admin && (
-                        <Link
-                          href="/admin/prompts"
-                          onClick={() => setIsProfileOpen(false)}
-                          className="block px-3 py-2 text-sm text-popover-foreground hover:bg-accent transition-colors"
-                        >
-                          {t("adminPrompts")}
-                        </Link>
-                      )}
-                      <Link
-                        href="/purchase-history"
-                        onClick={() => setIsProfileOpen(false)}
-                        className="block px-3 py-2 text-sm text-popover-foreground hover:bg-accent transition-colors"
-                      >
-                        {t("purchaseHistory")}
-                      </Link>
-                      <div className="mx-1 my-1 h-px bg-border" />
-                      <button
-                        onClick={() => {
-                          logout();
-                          setIsProfileOpen(false);
-                        }}
-                        className="block w-full text-left px-3 py-2 text-sm text-popover-foreground hover:bg-accent transition-colors"
-                      >
-                        {t("logout")}
-                      </button>
-                    </div>
-                  )}
-                </div>
+                <UserButton />
               </>
             ) : (
               <>
                 <Button
                   variant="ghost"
-                  onClick={() => login(false)}
+                  onClick={() => router.push("/auth/login")}
                   className="text-muted-foreground hover:text-foreground"
                 >
                   {t("login")}
                 </Button>
-                <Button onClick={() => login(false)}>{t("signup")}</Button>
+                <Button onClick={() => router.push("/auth/signup")}>
+                  {t("signup")}
+                </Button>
               </>
             )}
           </nav>
@@ -192,6 +148,7 @@ export function Header() {
                 </Link>
               </Button>
             )}
+            {isLoggedIn && <UserButton />}
             <Button
               variant="ghost"
               size="icon"
@@ -255,21 +212,13 @@ export function Header() {
                   >
                     {t("purchaseHistory")}
                   </Link>
-                  <button
-                    onClick={() => {
-                      logout();
-                      setIsMobileMenuOpen(false);
-                    }}
-                    className="block w-full text-left px-3 py-2 text-muted-foreground hover:text-foreground hover:bg-accent rounded-md transition-colors"
-                  >
-                    {t("logout")}
-                  </button>
                 </>
               ) : (
                 <>
                   <button
+                    type="button"
                     onClick={() => {
-                      login(false);
+                      router.push("/auth/login");
                       setIsMobileMenuOpen(false);
                     }}
                     className="block w-full text-left px-3 py-2 text-muted-foreground hover:text-foreground hover:bg-accent rounded-md transition-colors"
@@ -277,8 +226,9 @@ export function Header() {
                     {t("login")}
                   </button>
                   <button
+                    type="button"
                     onClick={() => {
-                      login(false);
+                      router.push("/auth/signup");
                       setIsMobileMenuOpen(false);
                     }}
                     className="block w-full text-left px-3 py-2 bg-primary text-primary-foreground hover:bg-primary/90 rounded-md transition-colors"

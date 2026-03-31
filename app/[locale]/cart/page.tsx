@@ -5,7 +5,7 @@ import { Footer } from "@/components/footer";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Trash2, ShoppingCart, ArrowRight } from "lucide-react";
-import { Link, useRouter } from "@/i18n/navigation";
+import { Link } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { useCartContext } from "@/lib/context/CartContext";
@@ -13,7 +13,6 @@ import { toast } from "sonner";
 
 export default function CartPage() {
   const t = useTranslations("Cart");
-  const tt = useTranslations("Toast");
   const tc = useTranslations("Common");
   const { isLoggedIn } = useAuth();
   const {
@@ -23,15 +22,13 @@ export default function CartPage() {
     removeFromCart,
     clearCart,
     checkout,
-    isLoading,
   } = useCartContext();
-  const router = useRouter();
 
   const handleCheckout = async () => {
-    const success = await checkout();
-    if (success) {
-      toast.success(tt("paymentComplete"));
-      router.push("/purchase-history");
+    try {
+      await checkout();
+    } catch {
+      toast.error("결제창을 열지 못했습니다.");
     }
   };
 

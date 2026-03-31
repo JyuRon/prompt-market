@@ -3,6 +3,9 @@
 # dependencies
 /node_modules
 
+# pnpm 로컬 스토어(캐시). v10/files/ 등 하위 전부 무시
+.pnpm-store/
+
 # next.js
 /.next/
 /out/
@@ -51,3 +54,5 @@ Thumbs.db
 
 # Cursor (local IDE)
 /.cursor/
+# clerk configuration (can include secrets)
+/.clerk/

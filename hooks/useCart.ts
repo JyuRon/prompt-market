@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { useRepository } from "@/lib/context/RepositoryContext";
+import { openTossPayment } from "@/lib/payments/tossClient";
 import type { CartItem, Prompt } from "@/types";
 
 export interface CartItemWithPrompt extends CartItem {
@@ -11,7 +12,7 @@ export interface CartItemWithPrompt extends CartItem {
 
 export function useCart() {
   const { currentUser } = useAuth();
-  const { cartRepo, promptRepo, purchaseRepo } = useRepository();
+  const { cartRepo, promptRepo } = useRepository();
   const [items, setItems] = useState<CartItem[]>([]);
   const [itemsWithPrompt, setItemsWithPrompt] = useState<CartItemWithPrompt[]>(
     [],
@@ -76,34 +77,17 @@ export function useCart() {
 
   const checkout = useCallback(async () => {
     if (!userId || items.length === 0) return false;
-    for (const item of items) {
-      await purchaseRepo.create({
-        user_id: userId,
-        prompt_id: item.prompt_id,
-        payment_order_id: `mock-order-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-      });
-    }
-    await cartRepo.clear(userId);
-    await refresh();
+    await openTossPayment({ flowType: "cart" });
     return true;
-  }, [userId, items, purchaseRepo, cartRepo, refresh]);
+  }, [userId, items]);
 
   const buyNow = useCallback(
     async (promptId: string) => {
       if (!userId) return false;
-      await purchaseRepo.create({
-        user_id: userId,
-        prompt_id: promptId,
-        payment_order_id: `mock-order-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-      });
-      const wasInCart = items.some((item) => item.prompt_id === promptId);
-      if (wasInCart) {
-        await cartRepo.remove(userId, promptId);
-      }
-      await refresh();
+      await openTossPayment({ flowType: "buyNow", promptId });
       return true;
     },
-    [userId, items, purchaseRepo, cartRepo, refresh],
+    [userId],
   );
 
   const totalPrice = itemsWithPrompt.reduce(

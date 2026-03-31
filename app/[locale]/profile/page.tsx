@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
@@ -18,6 +18,10 @@ export default function ProfilePage() {
   const { isLoggedIn, currentUser, updateProfile } = useAuth();
   const [nickname, setNickname] = useState(currentUser?.nickname || "");
   const [isSaving, setIsSaving] = useState(false);
+
+  useEffect(() => {
+    if (currentUser?.nickname) setNickname(currentUser.nickname);
+  }, [currentUser]);
 
   if (!isLoggedIn || !currentUser) {
     return (

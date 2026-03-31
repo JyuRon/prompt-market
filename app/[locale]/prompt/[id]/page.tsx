@@ -78,9 +78,11 @@ export default function PromptDetailPage() {
       toast.error(tt("loginRequired"));
       return;
     }
-    await buyNow(promptId);
-    setHasPurchased(true);
-    toast.success(tt("purchaseComplete"));
+    try {
+      await buyNow(promptId);
+    } catch {
+      toast.error("결제창을 열지 못했습니다.");
+    }
   };
 
   const handleCopyPrompt = () => {

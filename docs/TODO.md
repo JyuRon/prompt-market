@@ -19,9 +19,9 @@ Phase C: 부가 기능 및 최적화 (결제/실시간/배포)
 | Phase              | 태스크   | 완료   | 진행률  |
 | ------------------ | -------- | ------ | ------- |
 | A. 프론트엔드      | 21개     | 21     | 100%    |
-| B. Supabase 전환   | 6개      | 0      | 0%      |
+| B. Supabase 전환   | 6개      | 6      | 100%    |
 | C. 부가기능/최적화 | 5개      | 0      | 0%      |
-| **합계**           | **32개** | **21** | **66%** |
+| **합계**           | **32개** | **27** | **84%** |
 
 ---
 
@@ -301,69 +301,69 @@ Phase C: 부가 기능 및 최적화 (결제/실시간/배포)
 
 - **우선순위:** High | **의존성:** #52 (Phase A 전체 완료)
 - **상세:**
-  - [ ] `@supabase/supabase-js`, `@supabase/ssr` 설치
-  - [ ] `.env.local` 환경 변수 설정
-  - [ ] `lib/supabase/client.ts` (브라우저), `lib/supabase/server.ts` (서버) 생성
-  - [ ] 환경 변수 유효성 검사 로직
+  - [x] `@supabase/supabase-js`, `@supabase/ssr` 설치
+  - [x] `.env.local` 환경 변수 설정
+  - [x] `lib/supabase/client.ts` (브라우저), `lib/supabase/server.ts` (서버) 생성
+  - [x] 환경 변수 유효성 검사 로직
 - **검증:** Supabase 클라이언트 초기화 정상, 연결 확인
 
 #### #41. 데이터베이스 스키마 생성 및 마이그레이션
 
 - **우선순위:** High | **의존성:** #40
 - **상세:**
-  - [ ] `profiles` 테이블 (uuid PK → auth.users)
-  - [ ] `prompts` 테이블 (전체 필드)
-  - [ ] `carts` 테이블 (unique(user_id, prompt_id))
-  - [ ] `purchases` 테이블 (payment_order_id unique)
-  - [ ] `seller_waitlist` 테이블
-  - [ ] 인덱스, FK 제약 조건
-  - [ ] 목업 데이터 → 시드 데이터 SQL 마이그레이션
+  - [x] `profiles` 테이블 (uuid PK → auth.users)
+  - [x] `prompts` 테이블 (전체 필드)
+  - [x] `carts` 테이블 (unique(user_id, prompt_id))
+  - [x] `purchases` 테이블 (payment_order_id unique)
+  - [x] `seller_waitlist` 테이블
+  - [x] 인덱스, FK 제약 조건
+  - [x] 목업 데이터 → 시드 데이터 SQL 마이그레이션
 - **검증:** 테이블 생성, FK 동작, 시드 데이터 삽입
 
 #### #42. RLS (Row Level Security) 정책 구성
 
 - **우선순위:** High | **의존성:** #41
 - **상세:**
-  - [ ] `profiles`: 본인만 읽기/수정
-  - [ ] `carts`: 본인 소유만 CRUD
-  - [ ] `purchases`: 본인 조회, 운영자 전체 조회
-  - [ ] `prompts`: 공개 읽기, 운영자만 쓰기
-  - [ ] `seller_waitlist`: 운영자만 조회
-  - [ ] `is_admin()` 함수 생성
+  - [x] `profiles`: 본인만 읽기/수정
+  - [x] `carts`: 본인 소유만 CRUD
+  - [x] `purchases`: 본인 조회, 운영자 전체 조회
+  - [x] `prompts`: 공개 읽기, 운영자만 쓰기
+  - [x] `seller_waitlist`: 운영자만 조회
+  - [x] `is_admin()` 함수 생성
 - **검증:** 비인가 접근 차단, 관리자 권한 정상
 
 #### #43. Supabase Auth 인증 시스템 전환
 
 - **우선순위:** High | **의존성:** #42
 - **상세:**
-  - [ ] Mock Auth → Supabase Auth 교체
-  - [ ] 회원가입/로그인 폼 Supabase 연동
-  - [ ] 로그아웃, Protected Route 래퍼
-  - [ ] `profiles` 자동 생성 트리거
-  - [ ] `useAuth` 훅 Supabase 기반 수정
+  - [x] Mock Auth → Supabase Auth 교체
+  - [x] 회원가입/로그인 폼 Supabase 연동
+  - [x] 로그아웃, Protected Route 래퍼
+  - [x] `profiles` 자동 생성 트리거
+  - [x] `useAuth` 훅 Supabase 기반 수정
 - **검증:** 회원가입/로그인/로그아웃, Protected Route, 프로필 자동 생성
 
 #### #44. Supabase Repository 구현체 개발 (핵심 전환)
 
 - **우선순위:** High | **의존성:** #43
 - **상세:**
-  - [ ] `SupabasePromptRepository` 구현
-  - [ ] `SupabaseCartRepository` 구현
-  - [ ] `SupabasePurchaseRepository` 구현
-  - [ ] `SupabaseProfileRepository` 구현
-  - [ ] `SupabaseSellerWaitlistRepository` 구현
-  - [ ] **RepositoryProvider에서 구현체 교체 (한 줄 변경)**
-  - [ ] 기존 프론트엔드 코드 변경 없이 데이터 소스 교체 검증
+  - [x] `SupabasePromptRepository` 구현
+  - [x] `SupabaseCartRepository` 구현
+  - [x] `SupabasePurchaseRepository` 구현
+  - [x] `SupabaseProfileRepository` 구현
+  - [x] `SupabaseSellerWaitlistRepository` 구현
+  - [x] **RepositoryProvider에서 구현체 교체 (한 줄 변경)**
+  - [x] 기존 프론트엔드 코드 변경 없이 데이터 소스 교체 검증
 - **검증:** 구현체 교체 후 모든 페이지 정상 동작
 
 #### #45. Supabase Storage 연동
 
 - **우선순위:** Medium | **의존성:** #44
 - **상세:**
-  - [ ] Storage 버킷 생성 (`prompt-images`, `avatars`, `prompt-files`)
-  - [ ] 업로드/다운로드 유틸리티 함수
-  - [ ] 파일 다운로드용 서명 URL 생성 API (`/api/download/[id]`)
-  - [ ] 목업 URL → Storage URL 전환
+  - [x] Storage 버킷 생성 (`prompt-images`, `avatars`, `prompt-files`)
+  - [x] 업로드/다운로드 유틸리티 함수
+  - [x] 파일 다운로드용 서명 URL 생성 API (`/api/download/[id]`)
+  - [x] 목업 URL → Storage URL 전환
 - **검증:** 파일 업로드/다운로드, 서명 URL 생성, 권한 정책
 
 ---
